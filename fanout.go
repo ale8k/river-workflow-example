@@ -9,24 +9,25 @@ import (
 	"github.com/riverqueue/river"
 )
 
-func fanout(ctx context.Context, client *river.Client[pgx.Tx]) {
+func fanInOutIn(ctx context.Context, client *river.Client[pgx.Tx]) {
 	fmt.Println()
 	fmt.Println("Starting workflow example...")
+
 	workflowBuilder := NewWorkflowBuilder(client).
 		WithName("example_workflow").
 		Task("independent_task", PrintMessageArgs{"Task 1a."}). // No .After(), another root task.
 		Task(
-			"prepare_mograde",
-			PrintMessageArgs{"Task 1: Preparing mograde data."},
+			"prepare_migrate",
+			PrintMessageArgs{"Task 1: Preparing migration data."},
 		).
 		Task(
 			"migrate_model1",
 			PrintMessageArgs{"Task 2a: Migrating model 1."},
-		).After("prepare_mograde").
+		).After("prepare_migrate").
 		Task(
 			"migrate_model2",
 			PrintMessageArgs{"Task 2b: Migrating model 2."},
-		).After("prepare_mograde").
+		).After("prepare_migrate").
 		Task(
 			"collate_results",
 			PrintMessageArgs{"Task 3: Collating migration results."},

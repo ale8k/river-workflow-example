@@ -23,11 +23,6 @@ func main() {
 
 	// Setup workers.
 	workers := river.NewWorkers()
-	// Sort worker example.
-	river.AddWorker(workers, &SortWorker{})
-	// Sequential migrate workers.
-	river.AddWorker(workers, &ModelMigrateWorker{})
-	river.AddWorker(workers, &UpgradeWorker{})
 	river.AddWorker(workers, &PrintMessageWorker{})
 
 	client, err := river.NewClient(
@@ -54,13 +49,8 @@ func main() {
 		fmt.Println("River client stopped")
 	}()
 
-	// Subscriptions maybe a way to do this?
-	// evCh, _ := client.Subscribe(river.EventKindJobCompleted)
-	// completed := <- evCh
-	// completed.Job.Tags
-
-	// Run workflow example
-	fanout(ctx, client)
+	// Run workflow stateufl example
+	fanInOutIn(ctx, client)
 
 	// Wait for workflow to complete
 	time.Sleep(20 * time.Second)
