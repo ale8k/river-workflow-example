@@ -1,0 +1,43 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"sort"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/riverqueue/river"
+)
+
+type SortArgs struct {
+	// Strings is a slice of strings to sort.
+	Strings []string `json:"strings"`
+}
+
+func (SortArgs) Kind() string {
+	return "sort"
+}
+
+type SortWorker struct {
+	// An embedded WorkerDefaults sets up default methods to fulfill the rest of
+	// the Worker interface:
+	river.WorkerDefaults[SortArgs]
+}
+
+func (w *SortWorker) Work(ctx context.Context, job *river.Job[SortArgs]) error {
+	sort.Strings(job.Args.Strings)
+	fmt.Printf("Sorted strings: %+v\n", job.Args.Strings)
+	return nil
+}
+
+func basic(ctx context.Context, client *river.Client[pgx.Tx]) {
+	_, err := client.Insert(ctx, SortArgs{
+		Strings: []string{
+			"whale", "tiger", "bear",
+		},
+	}, nil)
+	if err != nil {
+		log.Fatal("failed to insert job:", err)
+	}
+}
